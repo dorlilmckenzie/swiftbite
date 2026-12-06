@@ -52,7 +52,7 @@ resource "aws_security_group" "swiftbite" {
     from_port   = 22
     to_port     = 22
     protocol    = "tcp"
-    cidr_blocks = ["102.89.33.89/32"]
+    cidr_blocks = ["102.88.108.233/32"]
   }
 
   ingress {
