@@ -43,7 +43,7 @@ services:
     container_name: swiftbite-frontend
     restart: unless-stopped
     ports:
-      - "8090:80"
+      - "8090:8080"
     depends_on:
       - backend
 
