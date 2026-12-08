@@ -42,7 +42,7 @@ spec:
               mountPath: /tmp
       containers:
         - name: frontend
-          image: ghcr.io/dorlilmckenzie/swiftbite-frontend:latest
+          image: ghcr.io/dorlilmckenzie/swiftbite-frontend:e728c240d9abb7399b8b0457f415273317216969
           imagePullPolicy: Always
           ports:
             - name: http
