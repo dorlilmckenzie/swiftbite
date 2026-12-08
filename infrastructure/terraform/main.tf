@@ -52,7 +52,7 @@ resource "aws_security_group" "swiftbite" {
     from_port   = 22
     to_port     = 22
     protocol    = "tcp"
-    cidr_blocks = ["102.88.108.233/32"]
+    cidr_blocks = ["105.113.101.23/32"]
   }
 
   ingress {
@@ -72,10 +72,35 @@ resource "aws_security_group" "swiftbite" {
   }
 
   egress {
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
+    description = "HTTPS for SSM, container images and external services"
+    from_port   = 443
+    to_port     = 443
+    protocol    = "tcp"
     cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  egress {
+    description = "HTTP for package downloads and external services"
+    from_port   = 80
+    to_port     = 80
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  egress {
+    description = "DNS over UDP to the VPC resolver"
+    from_port   = 53
+    to_port     = 53
+    protocol    = "udp"
+    cidr_blocks = ["172.31.0.2/32"]
+  }
+
+  egress {
+    description = "DNS over TCP to the VPC resolver"
+    from_port   = 53
+    to_port     = 53
+    protocol    = "tcp"
+    cidr_blocks = ["172.31.0.2/32"]
   }
 
   tags = {
@@ -90,6 +115,12 @@ resource "aws_instance" "swiftbite" {
   key_name                    = aws_key_pair.swiftbite.key_name
   vpc_security_group_ids      = [aws_security_group.swiftbite.id]
   associate_public_ip_address = true
+
+  metadata_options {
+    http_endpoint               = "enabled"
+    http_tokens                 = "required"
+    http_put_response_hop_limit = 1
+  }
 
   root_block_device {
     volume_size = 20
@@ -109,6 +140,6 @@ output "instance_public_ip" {
 }
 
 output "instance_id" {
-  description = "EC2 instance ID"
+  description = "EC2 instance ID of the SwiftBite EC2 server"
   value       = aws_instance.swiftbite.id
 }

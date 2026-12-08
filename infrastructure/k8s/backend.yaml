@@ -14,6 +14,13 @@ spec:
       labels:
         app: swiftbite-backend
     spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      imagePullSecrets:
+        - name: ghcr-secret
       initContainers:
         - name: wait-for-postgres
           image: postgres:16
@@ -25,12 +32,22 @@ spec:
                 echo "Waiting for PostgreSQL..."
                 sleep 3
               done
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 999
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
       containers:
         - name: backend
           image: ghcr.io/dorlilmckenzie/swiftbite-backend:latest
           imagePullPolicy: Always
           ports:
-            - containerPort: 3001
+            - name: http
+              containerPort: 3001
+              protocol: TCP
           env:
             - name: PORT
               value: "3001"
@@ -68,3 +85,11 @@ spec:
             limits:
               memory: "512Mi"
               cpu: "500m"
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
